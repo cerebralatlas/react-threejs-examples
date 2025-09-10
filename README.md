@@ -62,6 +62,18 @@ pnpm run build
 - 🌠 流星效果
 - 🎨 加法混合模式发光效果
 
+### 5. 3D 模型加载 (ModelLoaderExample) 🪑
+
+**学习内容：** 3D 模型加载和交互控制
+
+- 📦 GLTF/GLB 模型加载 (useGLTF)
+- 🎮 交互式控制面板
+- 🎬 多种动画效果 (旋转、漂浮、脉冲)
+- 🌍 环境光照预设系统
+- 📊 模型信息分析和调试
+- ⚡ 模型预加载和性能优化
+- 🖥️ Html 组件混合 2D/3D UI
+
 ## 🎯 核心知识点
 
 ### 基础概念
@@ -106,6 +118,36 @@ pnpm run build
 </points>
 ```
 
+### 模型加载
+
+```jsx
+import { useGLTF } from '@react-three/drei'
+
+function Model() {
+  const { scene, nodes, materials } = useGLTF('/model.glb')
+  return <primitive object={scene} />
+}
+
+// 预加载优化
+useGLTF.preload('/model.glb')
+```
+
+### Html 组件
+
+```jsx
+import { Html } from '@react-three/drei'
+
+// 固定 UI
+<Html>
+  <div style={{ position: 'absolute' }}>控制面板</div>
+</Html>
+
+// 3D 空间中的 2D 内容
+<Html position={[0, 2, 0]} center>
+  <div>3D 标签</div>
+</Html>
+```
+
 ## 🔧 性能优化技巧
 
 ### 1. 使用 BufferGeometry
@@ -128,6 +170,32 @@ const physics = useRef({ position: {...}, velocity: {...} })
 ```jsx
 // ✅ 2000 个粒子只需一次绘制调用
 <points>...</points>
+```
+
+### 4. 模型预加载
+
+```jsx
+// ✅ 预加载模型，避免加载延迟
+useGLTF.preload('/model.glb')
+
+// ✅ 使用 Suspense 处理加载状态
+<Suspense fallback={<LoadingScreen />}>
+  <Model />
+</Suspense>
+```
+
+### 5. 避免重复加载
+
+```jsx
+// ❌ 避免：多个组件重复加载同一模型
+function ComponentA() {
+  const { scene } = useGLTF('/model.glb')  // 第一次加载
+}
+function ComponentB() {
+  const { nodes } = useGLTF('/model.glb')  // 重复加载
+}
+
+// ✅ 推荐：useGLTF 内置缓存，但设计时要注意职责分离
 ```
 
 ## 🎨 视觉效果技巧
@@ -153,6 +221,37 @@ const twinkle = Math.sin(time * speed + offset) * 0.5 + 0.5
 
 // 距离衰减
 const influence = 1 / (1 + distance * 0.01)
+```
+
+### 环境光照系统
+
+```jsx
+import { Environment } from '@react-three/drei'
+
+// 预设环境
+<Environment preset="studio" />
+<Environment preset="city" />
+<Environment preset="sunset" />
+
+// 自定义 HDRI
+<Environment files="/hdri/environment.hdr" />
+```
+
+### 阴影和反射
+
+```jsx
+// 启用阴影
+<Canvas shadows>
+  <directionalLight castShadow />
+  <mesh receiveShadow castShadow>
+    <boxGeometry />
+    <meshStandardMaterial />
+  </mesh>
+</Canvas>
+
+// 接触阴影
+import { ContactShadows } from '@react-three/drei'
+<ContactShadows opacity={0.4} scale={10} blur={2} />
 ```
 
 ## 🎮 交互控制
@@ -189,12 +288,15 @@ const { pointer } = useThree()
 1. 物理模拟和碰撞检测
 2. 复杂场景组织
 3. 材质属性深入理解
+4. 3D 模型加载和显示
 
 ### 高级 (Week 5+)
 
 1. 大规模粒子系统
-2. 自定义着色器
-3. 性能优化技巧
+2. 模型动画和交互系统
+3. 环境光照和后处理效果
+4. 自定义着色器
+5. 性能优化技巧
 
 ## 🐛 常见问题
 
@@ -221,6 +323,27 @@ Error: R3F: Hooks can only be used within the Canvas component!
 - 检查光照设置
 - 确认相机位置
 - 验证几何体大小
+
+### Q: 模型加载问题
+
+```
+TypeError: Cannot read property 'geometry' of undefined
+```
+
+**解决方案：**
+
+- 检查模型文件路径是否正确
+- 确认模型节点名称 (`nodes.MeshName`)
+- 使用 `console.log(nodes)` 查看模型结构
+- 使用 Suspense 包装模型组件
+
+### Q: Html 组件不显示
+
+**解决方案：**
+
+- 确保 Html 组件在 Canvas 内部
+- 检查 CSS 样式和 z-index
+- 使用 `center` prop 居中显示
 
 ## 🤝 贡献
 

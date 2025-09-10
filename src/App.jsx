@@ -1,6 +1,7 @@
 // import RotateCubeExample from "./examples/RotateCubeExample"
 // import OrbitInteractiveExample from "./examples/OrbitInteractiveExample"
-import StarfieldExample from "./examples/StarfieldExample"
+// import StarfieldExample from "./examples/StarfieldExample"
+import ModelLoaderExample from "./examples/ModelLoaderExample"
 
 export default function App() {
   return (
@@ -11,7 +12,7 @@ export default function App() {
       height: '100vh',
       overflow: 'hidden'
     }}>
-      <StarfieldExample/>
+      <ModelLoaderExample/>
     </div>
   )
 }
